@@ -8,7 +8,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.URISyntaxException;
 
 import lombok.extern.apachecommons.CommonsLog;
 
@@ -18,21 +17,21 @@ import lombok.extern.apachecommons.CommonsLog;
 @CommonsLog
 public class RewriteHostRequestInterceptor implements ClientHttpRequestInterceptor {
 
-    private final String commcareHost;
-    private final URI commcareUri;
+    private final CommcareHostMatcher commcareHostMatcher;
 
-    public RewriteHostRequestInterceptor(String commcareHost) throws URISyntaxException {
-        this.commcareHost = commcareHost;
-        this.commcareUri = new URI(commcareHost);
+    RewriteHostRequestInterceptor(CommcareHostMatcher commcareHostMatcher) {
+        this.commcareHostMatcher = commcareHostMatcher;
     }
 
     @Override
     public ClientHttpResponse intercept(HttpRequest request, byte[] body,
             ClientHttpRequestExecution execution) throws IOException {
         URI uri = request.getURI();
-        if (!uri.toString().startsWith(commcareHost)) {
+        if (!commcareHostMatcher.matches(uri)) {
+            URI commcareUri = commcareHostMatcher.getUri();
             URI newUri = UriComponentsBuilder.fromUri(uri)
                     .scheme(commcareUri.getScheme())
+                    .userInfo(null)
                     .host(commcareUri.getHost())
                     .port(commcareUri.getPort())
                     .build().toUri();

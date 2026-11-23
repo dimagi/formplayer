@@ -48,7 +48,7 @@ public class RestTemplateConfig {
         CommcareHostMatcher commcareHostMatcher = new CommcareHostMatcher(commcareHost);
         if (externalRequestMode.equals(MODE_REPLACE_HOST)) {
             log.warn(String.format("RestTemplate configured in '%s' mode", externalRequestMode));
-            builder = builder.additionalInterceptors(new RewriteHostRequestInterceptor(commcareHost));
+            builder = builder.additionalInterceptors(new RewriteHostRequestInterceptor(commcareHostMatcher));
         }
         // Added last so that it sees the request's final destination
         builder = builder.additionalInterceptors(new HqCredentialGuardInterceptor(commcareHostMatcher));
