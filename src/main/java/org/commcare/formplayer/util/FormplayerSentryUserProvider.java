@@ -2,7 +2,7 @@ package org.commcare.formplayer.util;
 
 import org.springframework.stereotype.Component;
 
-import io.sentry.spring.jakarta.SentryUserProvider;
+import io.sentry.spring7.SentryUserProvider;
 import jakarta.servlet.http.HttpServletRequest;
 
 import io.sentry.protocol.User;
