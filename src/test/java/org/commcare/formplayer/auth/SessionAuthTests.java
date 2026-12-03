@@ -32,9 +32,11 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.ResultMatcher;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import jakarta.servlet.http.Cookie;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 
 @WebMvcTest
@@ -271,7 +273,7 @@ public class SessionAuthTests {
     public void testMultipartEndpointWithFullAuth_WithAnyHmacAuth_Succeeds() throws Exception {
         String sessionId = "123";
         mockValidAuth(sessionId);
-        MockHttpServletRequestBuilder builder = getMultipartRequestBuilder(getClass(), FULL_AUTH_BODY)
+        MockMultipartHttpServletRequestBuilder builder = getMultipartRequestBuilder(getClass(), FULL_AUTH_BODY)
                 .cookie(new Cookie(Constants.POSTGRES_DJANGO_SESSION_ID, sessionId));
         String hmac = "fakkydummy";
         builder.header(Constants.HMAC_HEADER, hmac);
@@ -301,7 +303,7 @@ public class SessionAuthTests {
         when(userDetailsService.loadUserDetails(argThat(matcher))).thenReturn(bean);
     }
 
-    private void testEndpoint(MockHttpServletRequestBuilder requestBuilder,
+    private void testEndpoint(AbstractMockHttpServletRequestBuilder<?> requestBuilder,
             ResultMatcher... matchers) throws Exception {
         ResultActions actions = mvc.perform(requestBuilder)
                 .andDo(log());

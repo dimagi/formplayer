@@ -31,7 +31,7 @@ class AutoAdvanceMenuInNestedMultiSelectList : BaseTestClass() {
         super.setUp()
         configureRestoreFactory("domain", "user")
         storageFactoryMock.configure("user", "domain", "app_id", "asUser")
-        cacheManager.getCache("case_search").clear()
+        cacheManager.getCache("case_search")!!.clear()
         mockRequest = MockRequestUtils(webClientMock, restoreFactoryMock)
     }
 

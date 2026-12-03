@@ -36,9 +36,11 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.ResultMatcher;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.nio.charset.Charset;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 
 @WebMvcTest
@@ -125,14 +127,14 @@ public class HmacAuthTests {
 
     @Test
     public void testFullAuthMultipartEndpointWithHmac_WithoutSessionAuth_AlwaysFails() throws Exception {
-        MockHttpServletRequestBuilder builder = getMultipartRequestBuilder(getClass(), FULL_AUTH_BODY);
+        MockMultipartHttpServletRequestBuilder builder = getMultipartRequestBuilder(getClass(), FULL_AUTH_BODY);
         MockHttpServletRequest request = builder.buildRequest(new MockServletContext());
         String hmac = RequestUtils.getHmac(formplayerAuthKey, RequestUtils.getBody(request.getInputStream()));
         builder.header(Constants.HMAC_HEADER, hmac);
         this.testEndpoint(builder, status().isForbidden());
     }
 
-    private void testEndpoint(MockHttpServletRequestBuilder requestBuilder,
+    private void testEndpoint(AbstractMockHttpServletRequestBuilder<?> requestBuilder,
             ResultMatcher... matchers) throws Exception {
         ResultActions actions = mvc.perform(requestBuilder)
                 .andDo(log());

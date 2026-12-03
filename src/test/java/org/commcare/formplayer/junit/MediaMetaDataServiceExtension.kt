@@ -22,7 +22,7 @@ class MediaMetaDataServiceExtension : BeforeAllCallback, BeforeEachCallback {
         mediaMetaDataService = SpringExtension.getApplicationContext(context).getBean(MediaMetaDataService::class.java)
     }
 
-    override fun beforeEach(context: ExtensionContext?) {
+    override fun beforeEach(context: ExtensionContext) {
         metadataMap.clear()
 
         Mockito.doAnswer { invocation ->
