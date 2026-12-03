@@ -7,7 +7,6 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -218,19 +217,20 @@ public class MultiSelectCaseListTest extends BaseTestClass {
 
     @Test
     @WithHqUser(enabledToggles = {TOGGLE_SESSION_ENDPOINTS})
-    public void testMultiSelectEndpoint_InvalidSelection() {
+    public void testMultiSelectEndpoint_InvalidSelection() throws Exception {
         String[] selectedValues =
                 new String[]{"5e421eb8bf414e03b4871195b869d894", "non_existent_case_id"};
         String selectedValuesArg = String.join(",", selectedValues);
         HashMap<String, String> endpointArgs = new HashMap<>();
         endpointArgs.put("selected_cases", selectedValuesArg);
-        Exception thrown = assertThrows(Exception.class, () ->
-                sessionNavigateWithEndpoint(APP,
-                        "case_list",
-                        endpointArgs,
-                        NewFormResponse.class)
-        );
-        assertTrue(thrown.getMessage().contains("Could not select case non_existent_case_id"));
+        // An invalid selection keeps the user on the case list with an error notification
+        EntityListResponse response = sessionNavigateWithEndpoint(APP,
+                "case_list",
+                endpointArgs,
+                EntityListResponse.class);
+        assertTrue(response.getNotification().isError());
+        assertTrue(response.getNotification().getMessage()
+                .contains("Could not select case non_existent_case_id"));
     }
 
     @Test

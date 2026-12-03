@@ -30,7 +30,7 @@ import java.io.IOException;
 public class SnapshotTests extends BaseTestClass {
 
     @BeforeEach
-    private void copySnapshotResources() {
+    void copySnapshotResources() {
         try {
             File destDirectory = new File(getDatabaseFolderRoot());
 

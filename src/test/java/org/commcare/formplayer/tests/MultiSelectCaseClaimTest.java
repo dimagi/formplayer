@@ -3,7 +3,6 @@ package org.commcare.formplayer.tests;
 import static org.commcare.formplayer.util.Constants.TOGGLE_SESSION_ENDPOINTS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -352,13 +351,14 @@ public class MultiSelectCaseClaimTest extends BaseTestClass {
         endpointArgs.put("selected_cases", selectedValuesArg);
         try (MockRequestUtils.VerifiedMock ignore = mockRequest.mockQuery(
                 "query_responses/case_search_multi_select_response.xml")) {
-            Exception thrown = assertThrows(Exception.class, () ->
-                    sessionNavigateWithEndpoint(APP_NAME,
+            // An invalid selection keeps the user on the case list with an error notification
+            EntityListResponse response = sessionNavigateWithEndpoint(APP_NAME,
                     "case_list",
                     endpointArgs,
-                    CommandListResponseBean.class)
-            );
-            assertTrue(thrown.getMessage().contains("Could not select case invalid_case_id"));
+                    EntityListResponse.class);
+            assertTrue(response.getNotification().isError());
+            assertTrue(response.getNotification().getMessage()
+                    .contains("Could not select case invalid_case_id"));
         }
     }
 

@@ -147,7 +147,7 @@ public class HmacAuthTests {
     }
 
     @BeforeAll
-    private static void loadXML() {
+    static void loadXML() {
         formXML = FileUtils.getFile(HmacAuthTests.class, "form_validation/valid_form.xml");
     }
 

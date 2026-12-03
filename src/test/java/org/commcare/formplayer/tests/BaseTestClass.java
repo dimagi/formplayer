@@ -289,7 +289,6 @@ public class BaseTestClass {
         Mockito.reset(datadogMock);
         Mockito.reset(menuSessionFactory);
         Mockito.reset(menuSessionRunnerService);
-        Mockito.reset(remoteInstanceFetcherMock);
         Mockito.reset(notificationLogger);
         MockitoAnnotations.openMocks(this);
         mockFormController = MockMvcBuilders.standaloneSetup(formController).build();
