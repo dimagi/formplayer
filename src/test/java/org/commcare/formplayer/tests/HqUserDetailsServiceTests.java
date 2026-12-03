@@ -31,7 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockRestServiceServer;
 import org.springframework.boot.restclient.test.autoconfigure.RestClientTest;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -54,26 +54,26 @@ import tools.jackson.databind.json.JsonMapper;
 public class HqUserDetailsServiceTests {
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public FormSessionRepo formSessionRepo;
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public FormDefinitionRepo formDefinitionRepo;
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public MenuSessionRepo menuSessionRepo;
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public VirtualDataInstanceRepo virtualDataInstanceRepo;
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public MediaMetaDataRepo mediaMetaDataRepo;
 
-    @MockBean
+    @MockitoBean
     public RestoreFactory RestoreFactory;
 
     @Autowired

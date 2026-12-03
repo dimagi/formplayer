@@ -36,7 +36,6 @@ import org.commcare.modern.reference.ArchiveFileRoot;
 import org.javarosa.core.model.actions.FormSendCalloutHandler;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
@@ -50,7 +49,6 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import java.time.Duration;
 import java.util.ArrayList;
-
 
 public class TestContext {
 
@@ -83,30 +81,6 @@ public class TestContext {
         internalResourceViewResolver.setSuffix(".jsp");
         return internalResourceViewResolver;
     }
-
-    @MockBean
-    public MediaMetaDataService mediaMetaDataService;
-
-    @MockBean
-    public FormSessionService formSessionService;
-
-    @MockBean
-    public FormDefinitionService formDefinitionService;
-
-    @MockBean
-    public MenuSessionService menuSessionService;
-
-    @MockBean
-    public VirtualDataInstanceService virtualDataInstanceService;
-
-    @MockBean
-    public WebClient webClient;
-
-    @MockBean
-    public HqUserDetailsService userDetailsService;
-
-    @MockBean
-    public NotificationLogger notificationLogger;
 
     @Bean
     public ValueOperations<String, Long> redisTemplateLong() {
@@ -192,7 +166,6 @@ public class TestContext {
     public CaseSearchHelper caseSearchHelper() {
         return new CaseSearchHelper();
     }
-
 
     @Bean
     public CategoryTimingHelper categoryTimingHelper() {

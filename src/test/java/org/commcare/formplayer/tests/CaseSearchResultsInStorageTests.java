@@ -14,6 +14,7 @@ import org.commcare.cases.instance.StorageInstanceTreeElement;
 import org.commcare.cases.model.Case;
 import org.commcare.cases.query.QueryContext;
 import org.commcare.formplayer.utils.*;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.modern.engine.cases.RecordObjectCache;
 import org.commcare.formplayer.application.MenuController;
 import org.commcare.formplayer.services.CaseSearchHelper;
@@ -67,6 +68,7 @@ import java.time.Instant;
 /**
  * Tests for case search workflows with cc-index-case-search-results on
  */
+@MockFormplayerServices
 @WebMvcTest
 @Import({MenuController.class})
 @ContextConfiguration(classes = {TestContext.class, CacheConfiguration.class})

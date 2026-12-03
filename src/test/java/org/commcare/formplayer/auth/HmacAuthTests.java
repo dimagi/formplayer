@@ -20,6 +20,7 @@ import org.commcare.formplayer.services.FormplayerLockRegistry;
 import org.commcare.formplayer.util.Constants;
 import org.commcare.formplayer.util.RequestUtils;
 import org.commcare.formplayer.utils.FileUtils;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.formplayer.utils.TestContext;
 import org.commcare.formplayer.utils.WithHqUser;
 import org.junit.jupiter.api.BeforeAll;
@@ -27,7 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockServletContext;
@@ -52,6 +53,7 @@ import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequ
         MultipleReadRequestWrappingFilter.class,
         CacheConfiguration.class
 })
+@MockFormplayerServices
 public class HmacAuthTests {
 
     private static final String FULL_AUTH_BODY =
@@ -63,7 +65,7 @@ public class HmacAuthTests {
     @Autowired
     private MockMvc mvc;
 
-    @MockBean
+    @MockitoBean
     private FormplayerLockRegistry lockRegistry;
 
     @Value("${commcarehq.formplayerAuthKey}")

@@ -18,12 +18,13 @@ import org.commcare.formplayer.request.MultipleReadRequestWrappingFilter;
 import org.commcare.formplayer.services.FormplayerLockRegistry;
 import org.commcare.formplayer.services.HqUserDetailsService;
 import org.commcare.formplayer.util.Constants;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.formplayer.utils.TestContext;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatcher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
@@ -48,6 +49,7 @@ import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequ
         MultipleReadRequestWrappingFilter.class,
         CacheConfiguration.class
 })
+@MockFormplayerServices
 public class SessionAuthTests {
 
     private static final String USERNAME = "citrus";
@@ -61,7 +63,7 @@ public class SessionAuthTests {
     @Autowired
     public HqUserDetailsService userDetailsService;
 
-    @MockBean
+    @MockitoBean
     private FormplayerLockRegistry lockRegistry;
 
     @Test

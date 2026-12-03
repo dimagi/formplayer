@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import org.apache.commons.logging.Log;
 import org.commcare.formplayer.application.RequestResponseLoggingFilter;
 import org.commcare.formplayer.configuration.CacheConfiguration;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.formplayer.utils.TestContext;
 import org.commcare.formplayer.utils.WithHqUser;
 import org.json.JSONObject;
@@ -28,6 +29,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+@MockFormplayerServices
 @WebMvcTest
 @ContextConfiguration(classes = {TestContext.class, CacheConfiguration.class})
 public class RequestResponseLoggingFilterTest {

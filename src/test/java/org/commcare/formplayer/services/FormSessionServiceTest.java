@@ -22,7 +22,6 @@ import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
@@ -33,6 +32,7 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.time.Instant;
@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 
+@MockitoBean(types = {FormSessionRepo.class, JdbcTemplate.class})
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration
 @EnableConfigurationProperties(value = CacheConfiguration.class)
@@ -148,11 +149,5 @@ public class FormSessionServiceTest {
     @EnableCaching
     @Configuration
     public static class FormSessionServiceTestConfig {
-
-        @MockBean
-        public FormSessionRepo formSessionRepo;
-
-        @MockBean
-        public JdbcTemplate jdbcTemplate;
     }
 }

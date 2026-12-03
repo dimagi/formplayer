@@ -20,6 +20,7 @@ import org.commcare.formplayer.services.MediaMetaDataService
 import org.commcare.formplayer.services.SubmitService
 import org.commcare.formplayer.util.Constants.PART_FILE
 import org.commcare.formplayer.utils.FileUtils
+import org.commcare.formplayer.utils.MockFormplayerServices
 import org.commcare.formplayer.utils.TestContext
 import org.commcare.formplayer.web.client.WebClient
 import org.javarosa.core.services.locale.Localization
@@ -50,6 +51,7 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.io.path.fileSize
 
+@MockFormplayerServices
 @WebMvcTest
 @ContextConfiguration(classes = [TestContext::class, CacheConfiguration::class])
 @Import(FormController::class, FormSubmissionController::class)

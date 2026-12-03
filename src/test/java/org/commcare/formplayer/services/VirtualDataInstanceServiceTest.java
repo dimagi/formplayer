@@ -25,7 +25,6 @@ import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
@@ -37,6 +36,7 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
@@ -48,6 +48,7 @@ import java.util.UUID;
 /**
  * Tests for {@link VirtualDataInstanceService}
  */
+@MockitoBean(types = {VirtualDataInstanceRepo.class, JdbcTemplate.class, FormSessionService.class})
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration
 @EnableConfigurationProperties(value = CacheConfiguration.class)
@@ -218,16 +219,6 @@ public class VirtualDataInstanceServiceTest {
     @Configuration
     @EnableTransactionManagement(proxyTargetClass = true)
     public static class VirtualDataInstanceServiceTestConfig {
-
-        @MockBean
-        public VirtualDataInstanceRepo virtualDataInstanceRepo;
-
-        @MockBean
-        public JdbcTemplate jdbcTemplate;
-
-        @MockBean
-        public FormSessionService formSessionService;
-
         @Bean
         public FormplayerStorageFactory storageFactory() {
             return Mockito.spy(FormplayerStorageFactory.class);

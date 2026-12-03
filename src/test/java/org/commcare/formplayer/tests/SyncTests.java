@@ -15,6 +15,7 @@ import org.commcare.formplayer.services.FormplayerLockRegistry;
 import org.commcare.formplayer.services.RestoreFactory;
 import org.commcare.formplayer.sqlitedb.UserDB;
 import org.commcare.formplayer.util.Constants;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.formplayer.utils.TestContext;
 import org.commcare.formplayer.web.client.WebClient;
 import org.commcare.formplayer.junit.RestoreFactoryExtension;
@@ -26,11 +27,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.commcare.formplayer.junit.Installer;
+@MockFormplayerServices
 @WebMvcTest
 @Import({UtilController.class})
 @ContextConfiguration(classes = {TestContext.class, CacheConfiguration.class})
@@ -43,7 +45,7 @@ public class SyncTests {
     @Autowired
     private RestoreFactory restoreFactoryMock;
 
-    @MockBean
+    @MockitoBean
     private FormplayerLockRegistry lockRegistry;
 
     @RegisterExtension

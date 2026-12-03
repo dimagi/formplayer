@@ -22,6 +22,7 @@ import org.commcare.formplayer.junit.StorageFactoryExtension;
 import org.commcare.formplayer.junit.request.Response;
 import org.commcare.formplayer.junit.request.SessionNavigationRequest;
 import org.commcare.formplayer.junit.request.SubmitFormRequest;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.formplayer.utils.TestContext;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -31,6 +32,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 
+@MockFormplayerServices
 @WebMvcTest
 @Import({MenuController.class, FormSubmissionController.class})
 @ContextConfiguration(classes = {TestContext.class, CacheConfiguration.class})

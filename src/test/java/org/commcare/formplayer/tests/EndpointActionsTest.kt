@@ -6,6 +6,7 @@ import org.commcare.formplayer.beans.menus.EntityListResponse
 import org.commcare.formplayer.configuration.CacheConfiguration
 import org.commcare.formplayer.junit.*
 import org.commcare.formplayer.junit.request.SessionNavigationRequest
+import org.commcare.formplayer.utils.MockFormplayerServices
 import org.commcare.formplayer.utils.TestContext
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -18,6 +19,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.web.servlet.MockMvc
 
+@MockFormplayerServices
 @WebMvcTest
 @Import(MenuController::class)
 @ContextConfiguration(classes = [TestContext::class, CacheConfiguration::class])
