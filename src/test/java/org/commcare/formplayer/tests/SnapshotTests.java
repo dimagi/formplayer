@@ -11,7 +11,7 @@ import org.javarosa.core.util.Iterator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.ContextConfiguration;
 
 import java.io.File;
@@ -30,7 +30,7 @@ import java.io.IOException;
 public class SnapshotTests extends BaseTestClass {
 
     @BeforeEach
-    private void copySnapshotResources() {
+    void copySnapshotResources() {
         try {
             File destDirectory = new File(getDatabaseFolderRoot());
 

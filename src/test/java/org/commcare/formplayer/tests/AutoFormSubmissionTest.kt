@@ -7,7 +7,7 @@ import org.commcare.formplayer.utils.WithHqUser
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 
 @WebMvcTest
 class AutoFormSubmissionTest : BaseTestClass() {

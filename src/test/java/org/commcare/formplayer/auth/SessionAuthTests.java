@@ -18,12 +18,13 @@ import org.commcare.formplayer.request.MultipleReadRequestWrappingFilter;
 import org.commcare.formplayer.services.FormplayerLockRegistry;
 import org.commcare.formplayer.services.HqUserDetailsService;
 import org.commcare.formplayer.util.Constants;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.formplayer.utils.TestContext;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatcher;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
@@ -32,9 +33,11 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.ResultMatcher;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import jakarta.servlet.http.Cookie;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 
 @WebMvcTest
@@ -46,6 +49,7 @@ import jakarta.servlet.http.Cookie;
         MultipleReadRequestWrappingFilter.class,
         CacheConfiguration.class
 })
+@MockFormplayerServices
 public class SessionAuthTests {
 
     private static final String USERNAME = "citrus";
@@ -59,7 +63,7 @@ public class SessionAuthTests {
     @Autowired
     public HqUserDetailsService userDetailsService;
 
-    @MockBean
+    @MockitoBean
     private FormplayerLockRegistry lockRegistry;
 
     @Test
@@ -271,7 +275,7 @@ public class SessionAuthTests {
     public void testMultipartEndpointWithFullAuth_WithAnyHmacAuth_Succeeds() throws Exception {
         String sessionId = "123";
         mockValidAuth(sessionId);
-        MockHttpServletRequestBuilder builder = getMultipartRequestBuilder(getClass(), FULL_AUTH_BODY)
+        MockMultipartHttpServletRequestBuilder builder = getMultipartRequestBuilder(getClass(), FULL_AUTH_BODY)
                 .cookie(new Cookie(Constants.POSTGRES_DJANGO_SESSION_ID, sessionId));
         String hmac = "fakkydummy";
         builder.header(Constants.HMAC_HEADER, hmac);
@@ -301,7 +305,7 @@ public class SessionAuthTests {
         when(userDetailsService.loadUserDetails(argThat(matcher))).thenReturn(bean);
     }
 
-    private void testEndpoint(MockHttpServletRequestBuilder requestBuilder,
+    private void testEndpoint(AbstractMockHttpServletRequestBuilder<?> requestBuilder,
             ResultMatcher... matchers) throws Exception {
         ResultActions actions = mvc.perform(requestBuilder)
                 .andDo(log());

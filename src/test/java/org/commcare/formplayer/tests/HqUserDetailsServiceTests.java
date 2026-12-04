@@ -9,8 +9,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import org.commcare.formplayer.auth.PublicSessionCredential;
 import org.commcare.formplayer.auth.UserDomainPreAuthPrincipal;
 import org.commcare.formplayer.beans.auth.HqUserDetailsBean;
@@ -30,11 +28,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.client.AutoConfigureMockRestServiceServer;
-import org.springframework.boot.test.autoconfigure.web.client.AutoConfigureWebClient;
-import org.springframework.boot.test.autoconfigure.web.client.RestClientTest;
+import org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockRestServiceServer;
+import org.springframework.boot.restclient.test.autoconfigure.RestClientTest;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -46,6 +43,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @AutoConfigureMockRestServiceServer
@@ -56,30 +54,30 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 public class HqUserDetailsServiceTests {
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public FormSessionRepo formSessionRepo;
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public FormDefinitionRepo formDefinitionRepo;
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public MenuSessionRepo menuSessionRepo;
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public VirtualDataInstanceRepo virtualDataInstanceRepo;
 
     // mock this so we don't need to configure a DB
-    @MockBean
+    @MockitoBean
     public MediaMetaDataRepo mediaMetaDataRepo;
 
-    @MockBean
+    @MockitoBean
     public RestoreFactory RestoreFactory;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper objectMapper;
 
     @Autowired
     private HqUserDetailsService service;

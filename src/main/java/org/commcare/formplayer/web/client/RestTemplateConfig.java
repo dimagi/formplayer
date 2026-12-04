@@ -2,13 +2,14 @@ package org.commcare.formplayer.web.client;
 
 import org.commcare.formplayer.util.Constants;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.client.OkHttp3ClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
 import java.net.URISyntaxException;
+import java.net.http.HttpClient;
 import java.time.Duration;
 
 import lombok.extern.apachecommons.CommonsLog;
@@ -41,9 +42,12 @@ public class RestTemplateConfig {
     @Bean
     public RestTemplate restTemplate(RestTemplateBuilder builder) throws URISyntaxException {
         builder = builder
-                .setConnectTimeout(Duration.ofMillis(Constants.CONNECT_TIMEOUT))
-                .setReadTimeout(Duration.ofMillis(Constants.READ_TIMEOUT))
-                .requestFactory(OkHttp3ClientHttpRequestFactory.class);
+                .connectTimeout(Duration.ofMillis(Constants.CONNECT_TIMEOUT))
+                .readTimeout(Duration.ofMillis(Constants.READ_TIMEOUT))
+                // Spring Framework 7 dropped OkHttp support. Stay on HTTP/1.1, as OkHttp did for
+                // plain-http HQ URLs, rather than have the JDK client attempt an h2c upgrade.
+                .requestFactoryBuilder(ClientHttpRequestFactoryBuilder.jdk()
+                        .withHttpClientCustomizer(client -> client.version(HttpClient.Version.HTTP_1_1)));
 
         if (externalRequestMode.equals(MODE_REPLACE_HOST)) {
             log.warn(String.format("RestTemplate configured in '%s' mode", externalRequestMode));

@@ -93,6 +93,7 @@ import org.commcare.formplayer.util.RequestUtils;
 import org.commcare.formplayer.util.serializer.SessionSerializer;
 import org.commcare.formplayer.utils.FileUtils;
 import org.commcare.formplayer.utils.HqUserDetails;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.formplayer.utils.TestContext;
 import org.commcare.formplayer.utils.WithHqUserSecurityContextFactory;
 import org.commcare.formplayer.web.client.WebClient;
@@ -148,6 +149,7 @@ import lombok.extern.apachecommons.CommonsLog;
 /**
  * Created by willpride on 2/3/16.
  */
+@MockFormplayerServices
 @CommonsLog
 @ContextConfiguration(classes = {TestContext.class, CacheConfiguration.class})
 @FormSessionTest
@@ -287,7 +289,6 @@ public class BaseTestClass {
         Mockito.reset(datadogMock);
         Mockito.reset(menuSessionFactory);
         Mockito.reset(menuSessionRunnerService);
-        Mockito.reset(remoteInstanceFetcherMock);
         Mockito.reset(notificationLogger);
         MockitoAnnotations.openMocks(this);
         mockFormController = MockMvcBuilders.standaloneSetup(formController).build();

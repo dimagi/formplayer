@@ -53,12 +53,13 @@ class MediaHandler(val file: MultipartFile, val mediaMetaDataService: MediaMetaD
         domain: String,
         appId: String
     ): String {
-        validateFile(file.inputStream, file.originalFilename, file.size)
+        val fileName = requireNotNull(file.originalFilename) { "Uploaded media has no file name" }
+        validateFile(file.inputStream, fileName, file.size)
         val fileId = PropertyUtils.genUUID()
         val parent = parentDirPath.toFile()
         parent.mkdirs()
         var fileIdWithExt = fileId
-        val fileExtension = FileUtils.getExtension(file.originalFilename)
+        val fileExtension = FileUtils.getExtension(fileName)
         fileExtension?.let { fileIdWithExt = "$fileId.$it" }
         val filePath = getMediaFilePath(parentDirPath, fileIdWithExt)
         val destinationFile = filePath.toFile()

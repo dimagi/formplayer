@@ -40,7 +40,7 @@ class FormDefSessionServiceExtension : BeforeAllCallback, BeforeEachCallback {
         ReflectionTestUtils.setField(this.formDefinitionService, "caches", cacheManager)
     }
 
-    override fun beforeEach(context: ExtensionContext?) {
+    override fun beforeEach(context: ExtensionContext) {
         formDefinitionMap.clear()
 
         Mockito.doAnswer(

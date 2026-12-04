@@ -37,7 +37,7 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -285,8 +285,8 @@ public class RestoreFactoryTest extends BaseTestClass {
                 hasEntry(equalTo("X-CommCareHQ-Origin-Token"), new ValueIsUUID()))
         );
         // The Django sessionid must never travel on a public session's outbound calls.
-        Assertions.assertFalse(headers.containsKey("sessionid"));
-        Assertions.assertFalse(headers.containsKey("Authorization"));
+        Assertions.assertFalse(headers.containsHeader("sessionid"));
+        Assertions.assertFalse(headers.containsHeader("Authorization"));
     }
 
     @Test
@@ -386,7 +386,7 @@ public class RestoreFactoryTest extends BaseTestClass {
     private void validateHeaders(HttpHeaders headers,
             List<Matcher<Map<? extends String, ? extends List<String>>>> matchers) {
         for (Matcher<Map<? extends String, ? extends List<String>>> matcher : matchers) {
-            MatcherAssert.assertThat(headers, matcher);
+            MatcherAssert.assertThat(headers.asMultiValueMap(), matcher);
         }
     }
 

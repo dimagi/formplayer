@@ -24,7 +24,7 @@ public class FormplayerFormSendCalloutHandler implements FormSendCalloutHandler 
 
     @Override
     public String performHttpCalloutForResponse(String url, Multimap<String, String> paramMap) {
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(url);
         for (Map.Entry<String, String> param : paramMap.entries()) {
             builder.queryParam(param.getKey(), param.getValue());
         }
