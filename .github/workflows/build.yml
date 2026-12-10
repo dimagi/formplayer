@@ -20,6 +20,9 @@ on:
         description: 'commcare-core PR head SHA for status reporting'
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -80,6 +83,7 @@ jobs:
           private-key: ${{ secrets.CROSS_REPO_CI_PRIVATE_KEY }}
           owner: dimagi
           repositories: commcare-core
+          permission-statuses: write
       - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
         with:
