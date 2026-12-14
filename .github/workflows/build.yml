@@ -92,14 +92,12 @@ jobs:
       - name: Setup config
         run: |
           cp .github/gradle.properties.ci gradle.properties
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c  # v5.0.2
       - name: Copy Test Resources
-        uses: gradle/gradle-build-action@ac2d340dc04d9e1113182899e983b5400c17cda1  # v3.5.0
-        with:
-          arguments: copyTestResources
+        run: ./gradlew copyTestResources
       - name: Run all tests and checks
-        uses: gradle/gradle-build-action@ac2d340dc04d9e1113182899e983b5400c17cda1  # v3.5.0
-        with:
-          arguments: check
+        run: ./gradlew check
       - name: Codecov upload
         env:
           TOKEN: ${{ secrets.CODECOV_TOKEN }}
