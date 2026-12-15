@@ -87,7 +87,6 @@ public class MediaMetaDataRepoTest {
         // delete form session the way FormSessionService.deleteSessionById does
         formSessionRepo.deleteById(session.getId());
         entityManager.flush();
-        entityManager.clear();
         // get the meta data record to verify if the form session is set to null
         Assertions.assertNull(mediaMetadataRepo.findById(savedMediaRecord.getId()).get().getFormSession());
     }
