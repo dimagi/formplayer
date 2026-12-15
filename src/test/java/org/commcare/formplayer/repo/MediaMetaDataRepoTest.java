@@ -79,11 +79,14 @@ public class MediaMetaDataRepoTest {
                 "appid"
         );
         MediaMetadataRecord savedMediaRecord = mediaMetadataRepo.saveAndFlush(mediaMetaData);
-
-        // delete form session
-        formSessionRepo.delete(session);
-        entityManager.flush();
+        // In production the media record is saved and the session deleted in separate requests.
+        // Hibernate 6.6 refuses to flush a session delete while the referencing record is still
+        // in the persistence context, so detach it as a separate request would.
         entityManager.clear();
+
+        // delete form session the way FormSessionService.deleteSessionById does
+        formSessionRepo.deleteById(session.getId());
+        entityManager.flush();
         // get the meta data record to verify if the form session is set to null
         Assertions.assertNull(mediaMetadataRepo.findById(savedMediaRecord.getId()).get().getFormSession());
     }
