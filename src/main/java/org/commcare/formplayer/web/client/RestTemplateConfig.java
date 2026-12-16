@@ -45,11 +45,13 @@ public class RestTemplateConfig {
                 .setReadTimeout(Duration.ofMillis(Constants.READ_TIMEOUT))
                 .requestFactory(OkHttp3ClientHttpRequestFactory.class);
 
+        CommcareHostMatcher commcareHostMatcher = new CommcareHostMatcher(commcareHost);
         if (externalRequestMode.equals(MODE_REPLACE_HOST)) {
             log.warn(String.format("RestTemplate configured in '%s' mode", externalRequestMode));
-            builder = builder.additionalInterceptors(
-                    new RewriteHostRequestInterceptor(commcareHost));
+            builder = builder.additionalInterceptors(new RewriteHostRequestInterceptor(commcareHostMatcher));
         }
+        // Added last so that it sees the request's final destination
+        builder = builder.additionalInterceptors(new HqCredentialGuardInterceptor(commcareHostMatcher));
         return builder.build();
     }
 }

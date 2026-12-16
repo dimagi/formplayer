@@ -50,10 +50,12 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @SpringBootTest
 @AutoConfigureMockRestServiceServer
 @TestPropertySource(properties = {
-        "commcarehq.host=",
+        "commcarehq.host=" + HqUserDetailsServiceTests.HQ_HOST,
         "commcarehq.formplayerAuthKey=secretkey"
 })
 public class HqUserDetailsServiceTests {
+
+    static final String HQ_HOST = "http://localhost:8000";
 
     // mock this so we don't need to configure a DB
     @MockBean
@@ -119,7 +121,7 @@ public class HqUserDetailsServiceTests {
         request.addHeader("X-FORWARDED-FOR", "203.0.113.7");
         setCurrentRequest(request);
 
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andExpect(header("X-CommCareHQ-Origin-IP", "203.0.113.7"))
                 .andRespond(withSuccess(DETAILS_JSON, MediaType.APPLICATION_JSON));
 
@@ -131,7 +133,7 @@ public class HqUserDetailsServiceTests {
     public void getUserDetails_withoutCurrentRequest_sendsNoOriginIp() {
         // @SpringBootTest binds a mock request to the test thread; detach it
         RequestContextHolder.resetRequestAttributes();
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andExpect(headerDoesNotExist("X-CommCareHQ-Origin-IP"))
                 .andRespond(withSuccess(DETAILS_JSON, MediaType.APPLICATION_JSON));
 
@@ -145,7 +147,7 @@ public class HqUserDetailsServiceTests {
      */
     @Test
     public void getUserDetails_forbidden_throwsSessionAuthDeniedWithReason() {
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN)
                         .contentType(MediaType.APPLICATION_JSON)
                         .body("{\"reason\": \"ip_access_denied\"}"));
@@ -158,7 +160,7 @@ public class HqUserDetailsServiceTests {
 
     @Test
     public void getUserDetails_forbiddenWithoutReason_throwsSessionAuthDenied() {
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN));
 
         SessionAuthDeniedException e = assertThrows(SessionAuthDeniedException.class, () -> {
@@ -173,7 +175,7 @@ public class HqUserDetailsServiceTests {
      */
     @Test
     public void loadUserDetails_forbidden_propagatesSessionAuthDenied() {
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN)
                         .contentType(MediaType.APPLICATION_JSON)
                         .body("{\"reason\": \"ip_access_denied\"}"));
@@ -199,7 +201,7 @@ public class HqUserDetailsServiceTests {
                 "\"permissions\":[\"edit_data\"]" +
                 "}";
 
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andExpect(jsonPath("$.sessionId").value("123abc"))
                 // HMAC of {"domain":"domain","sessionId":"123abc"}; Jackson 2.18+ orders the
                 // properties by HqSessionKeyBean's constructor
@@ -216,7 +218,7 @@ public class HqUserDetailsServiceTests {
 
     @Test
     public void noSession() {
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andExpect(jsonPath("$.sessionId").value("invalid"))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
 
@@ -237,7 +239,7 @@ public class HqUserDetailsServiceTests {
                 "\"public\":true" +
                 "}";
 
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andExpect(jsonPath("$.publicSessionKey").value("pub-key"))
                 .andExpect(jsonPath("$.sessionId").doesNotExist())
                 .andExpect(jsonPath("$.domain").value("domain"))
@@ -262,7 +264,7 @@ public class HqUserDetailsServiceTests {
                 "\"public\":true" +
                 "}";
 
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andExpect(jsonPath("$.publicSessionKey").value("pub-key"))
                 .andExpect(jsonPath("$.sessionId").doesNotExist())
                 .andRespond(withSuccess(detailsString, MediaType.APPLICATION_JSON));
@@ -286,7 +288,7 @@ public class HqUserDetailsServiceTests {
                 "\"public\":true" +
                 "}";
 
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andRespond(withSuccess(detailsString, MediaType.APPLICATION_JSON));
 
         UserDomainPreAuthPrincipal principal = new UserDomainPreAuthPrincipal("someone-else", "domain");
@@ -306,7 +308,7 @@ public class HqUserDetailsServiceTests {
                 "\"public\":true" +
                 "}";
 
-        this.server.expect(requestTo(Constants.SESSION_DETAILS_VIEW))
+        this.server.expect(requestTo(HQ_HOST + Constants.SESSION_DETAILS_VIEW))
                 .andRespond(withSuccess(detailsString, MediaType.APPLICATION_JSON));
 
         UserDomainPreAuthPrincipal principal = new UserDomainPreAuthPrincipal("public_abc123@domain", "domain");
