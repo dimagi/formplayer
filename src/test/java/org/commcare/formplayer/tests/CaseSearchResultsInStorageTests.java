@@ -14,6 +14,7 @@ import org.commcare.cases.instance.StorageInstanceTreeElement;
 import org.commcare.cases.model.Case;
 import org.commcare.cases.query.QueryContext;
 import org.commcare.formplayer.utils.*;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.modern.engine.cases.RecordObjectCache;
 import org.commcare.formplayer.application.MenuController;
 import org.commcare.formplayer.services.CaseSearchHelper;
@@ -50,7 +51,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -67,6 +68,7 @@ import java.time.Instant;
 /**
  * Tests for case search workflows with cc-index-case-search-results on
  */
+@MockFormplayerServices
 @WebMvcTest
 @Import({MenuController.class})
 @ContextConfiguration(classes = {TestContext.class, CacheConfiguration.class})

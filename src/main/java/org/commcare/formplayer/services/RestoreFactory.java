@@ -689,11 +689,11 @@ public class RestoreFactory {
     }
 
     public URI getCaseRestoreUrl() {
-        return UriComponentsBuilder.fromHttpUrl(caseRestoreUrl).buildAndExpand(domain, caseId).toUri();
+        return UriComponentsBuilder.fromUriString(caseRestoreUrl).buildAndExpand(domain, caseId).toUri();
     }
 
     public URI getUserRestoreUrl() {
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(restoreUrl).encode();
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(restoreUrl).encode();
 
         Map<String, String> params = new LinkedHashMap<>();
         params.put("version", "2.0");

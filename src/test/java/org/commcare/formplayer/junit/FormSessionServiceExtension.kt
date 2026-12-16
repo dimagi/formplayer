@@ -28,7 +28,7 @@ class FormSessionServiceExtension : BeforeAllCallback, BeforeEachCallback {
         formSessionService = SpringExtension.getApplicationContext(context).getBean(FormSessionService::class.java)
     }
 
-    override fun beforeEach(context: ExtensionContext?) {
+    override fun beforeEach(context: ExtensionContext) {
         sessionMap.clear()
 
         Mockito.doAnswer { invocation ->
