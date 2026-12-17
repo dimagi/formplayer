@@ -20,14 +20,15 @@ import org.commcare.formplayer.services.FormplayerLockRegistry;
 import org.commcare.formplayer.util.Constants;
 import org.commcare.formplayer.util.RequestUtils;
 import org.commcare.formplayer.utils.FileUtils;
+import org.commcare.formplayer.utils.MockFormplayerServices;
 import org.commcare.formplayer.utils.TestContext;
 import org.commcare.formplayer.utils.WithHqUser;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockServletContext;
@@ -36,9 +37,11 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.ResultMatcher;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.nio.charset.Charset;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 
 @WebMvcTest
@@ -50,6 +53,7 @@ import java.nio.charset.Charset;
         MultipleReadRequestWrappingFilter.class,
         CacheConfiguration.class
 })
+@MockFormplayerServices
 public class HmacAuthTests {
 
     private static final String FULL_AUTH_BODY =
@@ -61,7 +65,7 @@ public class HmacAuthTests {
     @Autowired
     private MockMvc mvc;
 
-    @MockBean
+    @MockitoBean
     private FormplayerLockRegistry lockRegistry;
 
     @Value("${commcarehq.formplayerAuthKey}")
@@ -125,14 +129,14 @@ public class HmacAuthTests {
 
     @Test
     public void testFullAuthMultipartEndpointWithHmac_WithoutSessionAuth_AlwaysFails() throws Exception {
-        MockHttpServletRequestBuilder builder = getMultipartRequestBuilder(getClass(), FULL_AUTH_BODY);
+        MockMultipartHttpServletRequestBuilder builder = getMultipartRequestBuilder(getClass(), FULL_AUTH_BODY);
         MockHttpServletRequest request = builder.buildRequest(new MockServletContext());
         String hmac = RequestUtils.getHmac(formplayerAuthKey, RequestUtils.getBody(request.getInputStream()));
         builder.header(Constants.HMAC_HEADER, hmac);
         this.testEndpoint(builder, status().isForbidden());
     }
 
-    private void testEndpoint(MockHttpServletRequestBuilder requestBuilder,
+    private void testEndpoint(AbstractMockHttpServletRequestBuilder<?> requestBuilder,
             ResultMatcher... matchers) throws Exception {
         ResultActions actions = mvc.perform(requestBuilder)
                 .andDo(log());
@@ -143,7 +147,7 @@ public class HmacAuthTests {
     }
 
     @BeforeAll
-    private static void loadXML() {
+    static void loadXML() {
         formXML = FileUtils.getFile(HmacAuthTests.class, "form_validation/valid_form.xml");
     }
 

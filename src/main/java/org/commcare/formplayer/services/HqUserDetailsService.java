@@ -1,7 +1,5 @@
 package org.commcare.formplayer.services;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.commcare.formplayer.auth.PublicSessionCredential;
 import org.commcare.formplayer.auth.UserDomainPreAuthPrincipal;
 import org.commcare.formplayer.beans.auth.HqPublicSessionKeyBean;
@@ -29,6 +27,8 @@ import org.springframework.web.client.RestTemplate;
 import java.net.URI;
 
 import lombok.extern.apachecommons.CommonsLog;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @CommonsLog
@@ -40,7 +40,7 @@ public class HqUserDetailsService implements AuthenticationUserDetailsService<Pr
     private String formplayerAuthKey;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper objectMapper;
 
     @Autowired
     private WebClient webClient;
@@ -87,8 +87,8 @@ public class HqUserDetailsService implements AuthenticationUserDetailsService<Pr
     private String getDenialReason(HttpClientErrorException.Forbidden forbidden) {
         try {
             JsonNode reason = objectMapper.readTree(forbidden.getResponseBodyAsString()).get("reason");
-            if (reason != null && reason.isTextual()) {
-                return reason.asText();
+            if (reason != null && reason.isString()) {
+                return reason.asString();
             }
         } catch (Exception e) {
             log.warn("Could not parse session denial reason from HQ", e);

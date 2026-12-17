@@ -17,8 +17,8 @@ public class PublicFormSessionAuthTest {
 
         // Exactly the two public headers — no Django sessionid/Authorization leaks out.
         assertEquals(2, headers.size());
-        assertFalse(headers.containsKey("sessionid"));
-        assertFalse(headers.containsKey("Authorization"));
+        assertFalse(headers.containsHeader("sessionid"));
+        assertFalse(headers.containsHeader("Authorization"));
     }
 
     @Test

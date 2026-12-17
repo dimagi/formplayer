@@ -20,8 +20,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.AndRequestMatcher;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestHeaderRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.GenericFilterBean;
@@ -46,7 +46,7 @@ import lombok.extern.apachecommons.CommonsLog;
 public class HmacAuthFilter extends GenericFilterBean {
 
     private final RequestMatcher requiresAuthenticationRequestMatcher = new AndRequestMatcher(
-            new AntPathRequestMatcher("/**", HttpMethod.POST.toString()),
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/**"),
             new RequestHeaderRequestMatcher(Constants.HMAC_HEADER)
     );
 

@@ -14,7 +14,7 @@ import org.javarosa.core.services.PropertyManager;
 import org.javarosa.core.services.properties.Property;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 
 /**
  * Created by willpride on 5/16/16.

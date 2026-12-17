@@ -12,7 +12,7 @@ import org.commcare.formplayer.util.Constants;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
+import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,6 +20,7 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authorization.AuthenticatedAuthorizationManager;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authorization.AuthorizationResult;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -32,7 +33,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestHeaderRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -74,7 +75,7 @@ public class WebSecurityConfig {
 
     private final RequestMatcher allowedForPublicSession = new OrRequestMatcher(
             Arrays.stream(PUBLIC_SESSION_ALLOWED_URLS)
-                    .map(url -> new AntPathRequestMatcher("/" + url))
+                    .map(url -> PathPatternRequestMatcher.withDefaults().matcher("/" + url))
                     .toArray(RequestMatcher[]::new));
 
     @Bean
@@ -87,12 +88,12 @@ public class WebSecurityConfig {
                 .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
 
                 // not auth required
-                .requestMatchers(new AntPathRequestMatcher("/serverup")).permitAll()
-                .requestMatchers(new AntPathRequestMatcher("/favicon.ico")).permitAll()
+                .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/serverup")).permitAll()
+                .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/favicon.ico")).permitAll()
 
                 // validate form auth. Any route-specific rule added before anyRequest must be
                 // wrapped in restrictPublicSession, or a public session bypasses the allowlist here.
-                .requestMatchers(new AntPathRequestMatcher("/validate_form")).access(
+                .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/validate_form")).access(
                         restrictPublicSession(getFormValidationAuthManager()))
 
                 // full auth required for all other requests; a public web apps session is
@@ -144,11 +145,11 @@ public class WebSecurityConfig {
         // "isAuthenticated() or hasAuthority('COMMCARE')"
         return (authentication, request) -> {
             AuthenticatedAuthorizationManager<Object> isAuthed = AuthenticatedAuthorizationManager.authenticated();
-            AuthorizationDecision authDecision = isAuthed.check(authentication, request);
+            AuthorizationResult authDecision = isAuthed.authorize(authentication, request);
             if (authDecision.isGranted()) {
                 return authDecision;
             }
-            return hasAuthority(Constants.AUTHORITY_COMMCARE).check(authentication, request);
+            return hasAuthority(Constants.AUTHORITY_COMMCARE).authorize(authentication, request);
 
         };
     }
@@ -162,7 +163,7 @@ public class WebSecurityConfig {
     private AuthorizationManager<RequestAuthorizationContext> restrictPublicSession(
             AuthorizationManager<RequestAuthorizationContext> inner) {
         return (authentication, context) -> {
-            AuthorizationDecision authDecision = inner.check(authentication, context);
+            AuthorizationResult authDecision = inner.authorize(authentication, context);
             if (authDecision != null && authDecision.isGranted()
                     && isPublicSession(authentication.get())
                     && !allowedForPublicSession.matches(context.getRequest())) {

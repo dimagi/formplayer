@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.io.IOException;
 import java.io.InputStream;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 /**
  * Common methods for session auth and hmac auth tests
@@ -34,7 +35,7 @@ public class AuthTestUtils {
     /**
      * Builds a mock multipart request to test `full_auth' for multipart endpoints
      */
-    public static MockHttpServletRequestBuilder getMultipartRequestBuilder(Class c, String body)
+    public static MockMultipartHttpServletRequestBuilder getMultipartRequestBuilder(Class c, String body)
             throws IOException {
         InputStream fis = FileUtils.getFileStream(c, "media/valid_image.jpg");
         MockMultipartFile file = new MockMultipartFile(PART_FILE, "valid_image.jpg", MediaType.IMAGE_JPEG_VALUE,
