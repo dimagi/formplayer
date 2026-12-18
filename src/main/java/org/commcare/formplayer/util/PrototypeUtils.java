@@ -32,6 +32,8 @@ import org.commcare.suite.model.ViewEntry;
 import org.javarosa.core.api.ClassNameHasher;
 import org.javarosa.core.model.FormDef;
 import org.javarosa.core.model.GroupDef;
+import org.javarosa.core.model.IntentCallout;
+import org.javarosa.core.model.IntentCalloutExtensions;
 import org.javarosa.core.model.QuestionDef;
 import org.javarosa.core.model.SubmissionProfile;
 import org.javarosa.core.model.actions.SendAction;
@@ -55,6 +57,8 @@ import org.javarosa.core.services.PrototypeManager;
 import org.javarosa.core.services.locale.TableLocaleSource;
 import org.javarosa.core.util.externalizable.PrototypeFactory;
 import org.javarosa.model.xform.XPathReference;
+import org.javarosa.xform.parse.IntentExtensionParser;
+import org.javarosa.xform.parse.XFormParser;
 import org.javarosa.xpath.XPathConditional;
 import org.javarosa.xpath.expr.FunctionUtils;
 import org.javarosa.xpath.expr.XPathArithExpr;
@@ -144,6 +148,8 @@ public class PrototypeUtils {
                 MultiSelectEntityDatum.class.getName(),
                 ValueQueryData.class.getName(),
                 ListQueryData.class.getName(),
+                IntentCalloutExtensions.class.getName(),
+                IntentCallout.class.getName(),
         };
 
         for (Class clazz : FunctionUtils.getXPathFuncListMap().values()) {
@@ -152,5 +158,8 @@ public class PrototypeUtils {
         PrototypeManager.registerPrototypes(prototypes);
 
         PrototypeManager.useThreadLocalStrategy(true);
+
+        // Parsed into IntentCalloutExtensions, which are registered above
+        XFormParser.registerHandler("intent", new IntentExtensionParser());
     }
 }

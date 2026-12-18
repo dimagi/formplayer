@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Created by willpride on 1/27/16.
@@ -53,6 +54,18 @@ public class QuestionBean {
     private QuestionBean[] children;
 
     private String output;
+
+    // The intent callout of an "intent" question, with its extras evaluated
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Map<String, Object> intent;
+
+    public Map<String, Object> getIntent() {
+        return intent;
+    }
+
+    public void setIntent(Map<String, Object> intent) {
+        this.intent = intent;
+    }
 
     public String getCaption_audio() {
         return caption_audio;
