@@ -3,10 +3,14 @@ package org.commcare.formplayer.api.json;
 import org.commcare.cases.util.StringUtils;
 import org.commcare.formplayer.exceptions.ApplicationConfigException;
 import org.javarosa.core.model.Constants;
+import org.javarosa.core.model.FormDef;
 import org.javarosa.core.model.FormIndex;
 import org.javarosa.core.model.GroupDef;
 import org.javarosa.core.model.IFormElement;
+import org.javarosa.core.model.IntentCallout;
+import org.javarosa.core.model.IntentCalloutExtensions;
 import org.javarosa.core.model.SelectChoice;
+import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.data.GeoPointData;
 import org.javarosa.core.model.data.IAnswerData;
 import org.javarosa.core.model.data.SelectMultiData;
@@ -97,6 +101,7 @@ public class PromptToJson {
                 obj.put("type", "question");
                 obj.put("style", jsonNullIfNull(parseStyle(model.getCaptionPrompt())));
                 parseQuestion(model.getQuestionPrompt(), obj);
+                parseIntent(model.getForm(), model.getQuestionPrompt(), obj);
                 break;
             case FormEntryController.EVENT_REPEAT_JUNCTURE:
                 obj.put("type", "repeat-juncture");
@@ -231,6 +236,40 @@ public class PromptToJson {
         return obj;
     }
 
+    /**
+     * Adds the intent callout of a question with an {@code intent:<id>} appearance, with its
+     * extras evaluated for the question
+     */
+    private static void parseIntent(FormDef formDef, FormEntryPrompt prompt, JSONObject obj) {
+        if (!isIntent(prompt)) {
+            return;
+        }
+        String intentId = IntentCallout.getCalloutId(prompt.getAppearanceHint());
+        IntentCallout callout;
+        try {
+            callout = formDef.getExtension(IntentCalloutExtensions.class).getIntent(intentId);
+        } catch (IllegalArgumentException e) {
+            throw new ApplicationConfigException(e.getMessage(), e);
+        }
+        EvaluationContext ec = new EvaluationContext(formDef.getEvaluationContext(),
+                prompt.getIndex().getReference());
+        obj.put("intent", new JSONObject()
+                .put("id", intentId)
+                .put("class", jsonNullIfNull(callout.getClassName()))
+                .put("button_label", jsonNullIfNull(callout.getButtonLabel()))
+                .put("update_button_label", jsonNullIfNull(callout.getUpdateButtonLabel()))
+                .put("appearance", jsonNullIfNull(callout.getAppearance()))
+                .put("extras", new JSONObject(callout.evaluateExtras(ec))));
+    }
+
+    /**
+     * Whether the question is an intent callout; Android picks its widget the same way
+     */
+    private static boolean isIntent(FormEntryPrompt prompt) {
+        return prompt.getControlType() == Constants.CONTROL_INPUT
+                && IntentCallout.getCalloutId(prompt.getAppearanceHint()) != null;
+    }
+
     private static JSONObject parseStyle(FormEntryCaption caption) {
         String hint = caption.getAppearanceHint();
         if (hint == null) {
@@ -244,6 +283,9 @@ public class PromptToJson {
     private static String parseDataType(FormEntryPrompt prompt) {
         if (prompt.getControlType() == Constants.CONTROL_TRIGGER) {
             return "info";
+        }
+        if (isIntent(prompt)) {
+            return "intent";
         }
         switch (prompt.getDataType()) {
             case Constants.DATATYPE_NULL:
